@@ -141,6 +141,68 @@
     </div>
     <!-- About Us End -->
 
+
+    <!-- Our Story Start -->
+    <div class="our-story">
+        <div class="container">
+            <div class="row section-row align-items-center">
+                <div class="col-lg-6">
+                    <!-- Section Title Start -->
+                    <div class="section-title">
+                        <h2 class="text-anime-style-2" data-cursor="-opaque">
+                            Livraison des bandes porteuses <span>et ces accessoires.</span>
+                        </h2>
+                    </div>
+                    <!-- Section Title End -->
+                </div>
+
+                <div class="col-lg-6">
+                    <!-- Our Story Header Image Start -->
+                    <div class="our-story-header-img">
+                        <figure class="reveal image-anime" style="box-shadow: 0 8px 20px rgba(0,0,0,0.25); border-radius: 8px; overflow:hidden;">
+                            <img src="{{asset('images/bande-1.jpg')}}" alt="">
+                        </figure>
+
+                        <figure class="reveal image-anime" style="box-shadow: 0 8px 20px rgba(0,0,0,0.25); border-radius: 8px; overflow:hidden;">
+                            <img src="{{asset('images/bande-2.jpg')}}" alt="">
+                        </figure>
+                    </div>
+                    <!-- Our Story Header Image End -->
+
+                </div>
+            </div>
+
+            <div class="row section-row align-items-center">
+                <div class="col-lg-6">
+                    <div class="our-story-header-img">
+                        <figure class="reveal image-anime" style="box-shadow: 0 8px 20px rgba(0,0,0,0.25); border-radius: 8px; overflow:hidden;">
+                            <img src="{{asset('images/bande-3.jpg')}}" alt="">
+                        </figure>
+
+                        <figure class="reveal image-anime" style="box-shadow: 0 8px 20px rgba(0,0,0,0.25); border-radius: 8px; overflow:hidden;">
+                            <img src="{{asset('images/bande-4.jpg')}}" alt="">
+                        </figure>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="our-story-header-img">
+                        <figure class="reveal image-anime" style="box-shadow: 0 8px 20px rgba(0,0,0,0.25); border-radius: 8px; overflow:hidden;">
+                            <img src="{{asset('images/bande-5.jpg')}}" alt="">
+                        </figure>
+
+                        <figure class="reveal image-anime" style="box-shadow: 0 8px 20px rgba(0,0,0,0.25); border-radius: 8px; overflow:hidden;">
+                            <img src="{{asset('images/bande-6.jpg')}}" alt="">
+                        </figure>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Our Story End -->
+
+
+
     <!-- What We Do Start -->
     <div id="services" class="what-we-do">
         <div class="container-fluid">
