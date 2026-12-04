@@ -7,6 +7,8 @@ Hébergement cPanel (Namecheap, serveur `premium289`). Le site entier (Laravel) 
 
 1. **Select PHP Version** → choisir **PHP 8.3** (ou 8.2 minimum) et cocher les extensions
    `intl`, `gd`, `zip`, `pdo_mysql`, `mbstring`, `fileinfo`, `exif`.
+   Dans l'onglet **Options** : `upload_max_filesize = 20M`, `post_max_size = 25M`, `memory_limit = 256M`
+   (photos et PDF de facture DGI).
 2. **MySQL Databases** → créer la base `mashaallah` et l'utilisateur `mashaallah`
    (cPanel les nomme `ourwquyj_mashaallah`), donner **ALL PRIVILEGES** à l'utilisateur sur la base.
 3. **SSH Access / Terminal** activé.
