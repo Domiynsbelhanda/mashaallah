@@ -15,6 +15,7 @@ class CreateProduct extends CreateRecord
     {
         $this->initialQuantity = (float) ($data['quantity'] ?? 0);
         $data['quantity'] = 0;
+        $data = ProductResource::applyCapturedImage($data);
 
         return $data;
     }

@@ -17,9 +17,9 @@
     <meta property="og:description" content="Outils, matériaux et équipements de qualité à Lubumbashi.">
     <meta property="og:image" content="{{ asset('images/hero-bg.jpg') }}">
     <!-- Icons -->
-    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo-mark.svg') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png').'?v=3' }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo-mark.svg').'?v=3' }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png').'?v=3' }}">
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,13 +34,13 @@
     <link href="{{ asset('css/magnific-popup.css') }}" rel="stylesheet">
     <link href="{{ asset('css/mousecursor.css') }}" rel="stylesheet">
     <link href="{{ asset('css/custom.css') }}" rel="stylesheet">
-    <link href="{{ asset('css/mashaallah.css') }}?v=2" rel="stylesheet">
+    <link href="{{ asset('css/mashaallah.css') }}?v=3" rel="stylesheet">
     <script type="application/ld+json">
     {
         "@@context": "https://schema.org",
         "@@type": "HardwareStore",
         "name": "MashaAllah Business SARLU",
-        "image": "{{ asset('images/logo-pdf.png') }}",
+        "image": "{{ asset('images/logo-pdf.png').'?v=3' }}",
         "telephone": "+243995893713",
         "email": "info@mashaallahbusinesssarlu.com",
         "url": "{{ url('/') }}",

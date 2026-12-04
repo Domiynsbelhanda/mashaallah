@@ -2,10 +2,12 @@
 
 namespace App\Filament\Resources\Invoices;
 
+use App\Filament\Forms\CameraCapture;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\Setting;
 use App\Services\DocumentMailer;
+use App\Support\CapturedImage;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
@@ -125,16 +127,26 @@ class DocumentActions
             ->color('warning')
             ->visible(fn (Invoice $record) => ! $record->isProforma() && $record->status !== 'cancelled' && static::can('update', $record))
             ->modalWidth('lg')
-            ->modalDescription('Ajoutez la facture normalisée émise par la DGI (photo ou PDF).')
+            ->modalDescription('Ajoutez la facture normalisée émise par la DGI : importez un PDF ou une photo, ou photographiez-la directement.')
             ->fillForm(fn (Invoice $record) => ['dgi_number' => $record->dgi_number])
             ->schema([
                 TextInput::make('dgi_number')->label('N° de la facture normalisée'),
-                FileUpload::make('dgi_file')->label('Photo ou PDF')->required()
+                FileUpload::make('dgi_file')->label('Importer un PDF ou une photo')
                     ->disk('local')->directory('dgi')->visibility('private')
                     ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'image/heic'])
-                    ->maxSize(10240),
+                    ->maxSize(10240)
+                    ->requiredWithout('dgi_capture')
+                    ->validationMessages(['required_without' => 'Importez un fichier ou prenez une photo de la facture.']),
+                CameraCapture::make('dgi_capture')->label('Ou photographier la facture')
+                    ->buttonLabel('Prendre une photo')->maxDimension(2200),
             ])
             ->action(function (Invoice $record, array $data) {
+                if ($captured = CapturedImage::store($data['dgi_capture'] ?? null, 'local', 'dgi', 'dgi-'.$record->number)) {
+                    if (filled($data['dgi_file'] ?? null)) {
+                        Storage::disk('local')->delete($data['dgi_file']);
+                    }
+                    $data['dgi_file'] = $captured;
+                }
                 if ($record->dgi_file && $record->dgi_file !== $data['dgi_file']) {
                     Storage::disk('local')->delete($record->dgi_file);
                 }

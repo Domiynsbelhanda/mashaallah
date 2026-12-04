@@ -5,7 +5,7 @@
             <div class="container">
                 <!-- Logo Start -->
                 <a class="navbar-brand" href="{{route('home')}}">
-                    <img src="{{ asset('images/logo-horizontal-white.svg') }}" alt="MashaAllah Business SARLU" class="mb-nav-logo" width="220" height="34">
+                    <img src="{{ asset('images/logo-horizontal-white.svg').'?v=3' }}" alt="MashaAllah Business SARLU" class="mb-nav-logo" width="220" height="34">
                 </a>
                 <!-- Logo End -->
 

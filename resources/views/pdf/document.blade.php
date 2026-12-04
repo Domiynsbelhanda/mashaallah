@@ -43,7 +43,7 @@
 <table class="head">
     <tr>
         <td style="width:55%">
-            @if($logo)<img src="{{ $logo }}" style="height:62px">@else<strong style="font-size:18px">{{ $settings['company_name'] }}</strong>@endif
+            @if($logo)<img src="{{ $logo }}" style="height:46px">@else<strong style="font-size:18px">{{ $settings['company_name'] }}</strong>@endif
             <div class="muted" style="margin-top:6px;line-height:1.5">
                 {{ $settings['company_address'] }}<br>
                 Tél. {{ $settings['company_phone'] }} · {{ $settings['company_email'] }}

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Products;
 
+use App\Filament\Forms\CameraCapture;
 use App\Filament\Resources\Products\Pages\CreateProduct;
 use App\Filament\Resources\Products\Pages\EditProduct;
 use App\Filament\Resources\Products\Pages\ListProducts;
@@ -9,6 +10,7 @@ use App\Filament\Resources\Products\RelationManagers\MovementsRelationManager;
 use App\Filament\Support\Money;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Support\CapturedImage;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -111,8 +113,10 @@ class ProductResource extends Resource
             Section::make('Image')
                 ->columnSpan(['default' => 'full', 'lg' => 1])
                 ->schema([
-                    FileUpload::make('image')->hiddenLabel()->image()->imageEditor()
-                        ->disk('public')->directory('products')->maxSize(4096),
+                    FileUpload::make('image')->label('Importer une image')->image()->imageEditor()
+                        ->disk('public')->directory('products')->maxSize(6144),
+                    CameraCapture::make('image_capture')->label('Ou prendre une photo')
+                        ->helperText('Caméra du téléphone ou webcam. Remplace l\'image importée.'),
                     Toggle::make('is_active')->label('Produit actif')->default(true),
                 ]),
             Section::make('Stock')
@@ -230,6 +234,17 @@ class ProductResource extends Resource
                     Notification::make()->danger()->title('Opération impossible')->body($e->getMessage())->send();
                 }
             });
+    }
+
+    /** Remplace l'image par la photo prise avec la caméra, si présente. */
+    public static function applyCapturedImage(array $data): array
+    {
+        if ($path = CapturedImage::store($data['image_capture'] ?? null, 'public', 'products', $data['name'] ?? null)) {
+            $data['image'] = $path;
+        }
+        unset($data['image_capture']);
+
+        return $data;
     }
 
     public static function getRelations(): array

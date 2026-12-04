@@ -3,7 +3,7 @@
     <div class="container">
         <div class="row gy-5">
             <div class="col-lg-4 col-md-12">
-                <img src="{{ asset('images/footer-logo.svg') }}" alt="MashaAllah Business SARLU" class="mb-footer-logo" width="220" height="100" loading="lazy">
+                <img src="{{ asset('images/logo-horizontal-white.svg').'?v=3' }}" alt="MashaAllah Business SARLU" class="mb-footer-logo" width="260" height="50" loading="lazy">
                 <p class="mb-footer-text">
                     Votre quincaillerie de confiance à Lubumbashi : outils, matériaux de construction,
                     électricité, plomberie, équipements de protection et sous-traitance minière.

@@ -6,7 +6,7 @@
     <tr><td align="center">
         <table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;border-radius:10px;overflow:hidden">
             <tr><td style="background:#1a1a1a;padding:20px 28px;border-bottom:4px solid #FF9900">
-                <img src="{{ asset('images/footer-logo.png') }}" alt="{{ $settings['company_name'] }}" height="48" style="display:block;height:48px">
+                <img src="{{ asset('images/footer-logo.png').'?v=3' }}" alt="{{ $settings['company_name'] }}" height="48" style="display:block;height:48px">
             </td></tr>
             <tr><td style="padding:28px;font-size:15px;line-height:1.6">
                 {!! nl2br(e($body)) !!}

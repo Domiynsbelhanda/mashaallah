@@ -5,7 +5,7 @@
             <div class="col-lg-4">
                 <div class="site-logo">
                     <a href="{{ route('home') }}" aria-label="Accueil MashaAllah Business">
-                        <img src="{{ asset('images/logo-horizontal.svg') }}" alt="MashaAllah Business SARLU" width="260" height="46">
+                        <img src="{{ asset('images/logo-horizontal.svg').'?v=3' }}" alt="MashaAllah Business SARLU" width="260" height="46">
                     </a>
                 </div>
             </div>

@@ -32,10 +32,10 @@ class AdminPanelProvider extends PanelProvider
             ->passwordReset()
             ->profile(isSimple: false)
             ->brandName('MashaAllah Business')
-            ->brandLogo(asset('images/logo-horizontal.svg'))
-            ->darkModeBrandLogo(asset('images/logo-horizontal-white.svg'))
-            ->brandLogoHeight('2.2rem')
-            ->favicon(asset('images/favicon.png'))
+            ->brandLogo(asset('images/logo-horizontal.svg').'?v=3')
+            ->darkModeBrandLogo(asset('images/logo-horizontal-white.svg').'?v=3')
+            ->brandLogoHeight('2.4rem')
+            ->favicon(asset('images/favicon.png').'?v=3')
             ->colors([
                 'primary' => Color::hex('#FF9900'),
                 'gray' => Color::Zinc,

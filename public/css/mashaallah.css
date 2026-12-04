@@ -113,7 +113,7 @@ h1, h2, h3, h4, h5, h6,
 
 /* --- Pied de page --- */
 .mb-footer { background: #161616; padding: 80px 0 0; color: rgba(255, 255, 255, .7); }
-.mb-footer-logo { max-width: 210px; height: auto; margin-bottom: 20px; }
+.mb-footer-logo { max-width: 260px; width: 100%; height: auto; margin-bottom: 20px; }
 .mb-footer-text { color: rgba(255, 255, 255, .65); font-size: .95rem; max-width: 380px; }
 .mb-footer-title { color: #fff; font-size: 1.05rem; font-weight: 700; margin-bottom: 20px; position: relative; padding-bottom: 12px; }
 .mb-footer-title::after { content: ""; position: absolute; left: 0; bottom: 0; width: 34px; height: 3px; border-radius: 3px; background: var(--accent-color); }

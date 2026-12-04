@@ -11,6 +11,22 @@ class EditProduct extends EditRecord
 {
     protected static string $resource = ProductResource::class;
 
+    protected function mutateFormDataBeforeSave(array $data): array
+    {
+        $old = $this->record->image;
+        $data = ProductResource::applyCapturedImage($data);
+        if ($old && $old !== ($data['image'] ?? null)) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($old);
+        }
+
+        return $data;
+    }
+
+    protected function afterSave(): void
+    {
+        $this->data['image_capture'] = null;
+    }
+
     protected function getHeaderActions(): array
     {
         return [
