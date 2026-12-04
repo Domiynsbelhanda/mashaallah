@@ -5,7 +5,7 @@
             <div class="container">
                 <!-- Logo Start -->
                 <a class="navbar-brand" href="{{route('home')}}">
-                    <img src="{{asset('images/footer-logo.svg')}}" alt="Logo">
+                    <img src="{{ asset('images/logo-horizontal-white.svg').'?v=3' }}" alt="MashaAllah Business SARLU" class="mb-nav-logo" width="220" height="34">
                 </a>
                 <!-- Logo End -->
 
@@ -45,9 +45,9 @@
                         <!-- Header Social Links Start -->
                         <div class="header-social-links">
                             <ul>
-                                <li><a href="#"><i class="fa-brands fa-x-twitter"></i></a></li>
-                                <li><a href="#"><i class="fa-brands fa-facebook-f"></i></a></li>
-                                <li><a href="#"><i class="fa-brands fa-instagram"></i></a></li>
+                                <li><a href="https://wa.me/243995893713" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a></li>
+                                <li><a href="tel:+243995893713" aria-label="Appeler"><i class="fa-solid fa-phone"></i></a></li>
+                                <li><a href="mailto:info@mashaallahbusinesssarlu.com" aria-label="E-mail"><i class="fa-solid fa-envelope"></i></a></li>
                             </ul>
                         </div>
                         <!-- Header Social Links End -->
