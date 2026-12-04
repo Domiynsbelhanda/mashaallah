@@ -32,7 +32,10 @@ echo "→ Mise à jour du code"
 [ -d .git ] && git pull --ff-only
 
 echo "→ Dépendances PHP"
-"$PHP" "$COMPOSER" install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+rm -f bootstrap/cache/packages.php bootstrap/cache/services.php bootstrap/cache/config.php
+# --no-scripts : les scripts Laravel chargeraient l'application avant que toutes les dépendances soient installées
+"$PHP" "$COMPOSER" install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-scripts
+"$PHP" artisan package:discover --ansi
 
 grep -q '^APP_KEY=base64' .env || "$PHP" artisan key:generate --force
 
