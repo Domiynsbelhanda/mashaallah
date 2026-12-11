@@ -16,13 +16,14 @@ class DocumentMailer
 
     public static function defaultMessage(Invoice $invoice): string
     {
-        $contact = $invoice->company?->contact_name;
+        $contact = $invoice->recipient_name;
         $greeting = $contact ? 'Bonjour '.$contact.',' : 'Bonjour,';
 
+        $ref = $invoice->order_number ? " (commande {$invoice->order_number})" : '';
         $body = $invoice->isProforma()
-            ? "Veuillez trouver ci-joint notre facture proforma {$invoice->number} d'un montant de {$invoice->money($invoice->total)}"
+            ? "Veuillez trouver ci-joint notre facture proforma {$invoice->number}{$ref} d'un montant de {$invoice->money($invoice->total)}"
                 .($invoice->due_date ? ', valable jusqu\'au '.$invoice->due_date->format('d/m/Y') : '').'.'
-            : "Veuillez trouver ci-joint notre facture {$invoice->number} d'un montant de {$invoice->money($invoice->total)}"
+            : "Veuillez trouver ci-joint notre ".mb_strtolower($invoice->document_label)." {$invoice->number}{$ref} d'un montant de {$invoice->money($invoice->total)}"
                 .($invoice->due_date ? ', à régler avant le '.$invoice->due_date->format('d/m/Y') : '').'.'
                 .((float) $invoice->amount_paid > 0 ? "\nMontant déjà réglé : {$invoice->money($invoice->amount_paid)} — reste à payer : {$invoice->money($invoice->balance)}." : '');
 

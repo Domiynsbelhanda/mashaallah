@@ -30,6 +30,7 @@ class ViewCompany extends ViewRecord
             Action::make('newProforma')->label('Nouvelle proforma')->icon('heroicon-o-document-duplicate')->color('gray')
                 ->visible($canCreate)
                 ->url(fn () => ProformaResource::getUrl('create', ['company_id' => $this->record->getKey()])),
+            \App\Filament\Resources\Companies\StatementActions::generate(),
             EditAction::make()->label('Modifier le profil')->color('gray'),
         ];
     }

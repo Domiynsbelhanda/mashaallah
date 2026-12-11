@@ -65,7 +65,20 @@ class Settings extends Page
                     TextInput::make('company_rccm')->label('RCCM'),
                     TextInput::make('company_id_nat')->label('ID NAT'),
                     TextInput::make('company_tax_number')->label('N° impôt (NIF)'),
-                    Textarea::make('company_bank')->label('Coordonnées bancaires (pied de facture)')->rows(2)->columnSpanFull(),
+                    TextInput::make('company_vat_number')->label('N° TVA'),
+                    TextInput::make('company_city')->label('Ville (en-tête des relevés)'),
+                    Textarea::make('company_bank')->label('Coordonnées bancaires (pied de facture, relevés)')->rows(2)->columnSpanFull(),
+                    \Filament\Forms\Components\FileUpload::make('company_stamp')->label('Cachet / sceau (PNG transparent)')
+                        ->helperText('Apposé automatiquement sur les factures, proformas et relevés. Fichier privé, non public.')
+                        ->disk('local')->directory('stamps')->visibility('private')->image()
+                        ->acceptedFileTypes(['image/png', 'image/webp', 'image/jpeg'])->maxSize(4096)->columnSpanFull(),
+                ]),
+                Section::make('Relevés « Factures non payées »')->columns(['default' => 1, 'md' => 2])->schema([
+                    TextInput::make('statement_last_number')->label('Dernier numéro de relevé déjà utilisé')->numeric()->minValue(0)
+                        ->helperText('Ex. : 12 si le dernier relevé papier était le N°012 ; le prochain sera le N°013.'),
+                    TextInput::make('statement_signatory')->label('Nom du signataire (facultatif)'),
+                    Textarea::make('statement_intro')->label('Phrase d\'introduction')->rows(2)->columnSpanFull(),
+                    Textarea::make('statement_closing')->label('Texte de conclusion')->rows(4)->columnSpanFull(),
                 ]),
                 Section::make('Facturation')->columns(['default' => 1, 'md' => 2])->schema([
                     Select::make('default_currency')->label('Devise par défaut')->options(Invoice::CURRENCIES)->required(),

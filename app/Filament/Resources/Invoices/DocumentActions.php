@@ -92,8 +92,8 @@ class DocumentActions
             ->visible(fn (Invoice $record) => $record->status !== 'cancelled' && static::can('view', $record) && (auth()->user()?->can('Send:Invoice') || auth()->user()?->hasRole('super_admin')))
             ->modalWidth('2xl')
             ->fillForm(fn (Invoice $record) => [
-                'to' => $record->company?->recipient_email,
-                'cc' => $record->company?->contact_email !== $record->company?->recipient_email ? $record->company?->contact_email : null,
+                'to' => $record->recipient_email,
+                'cc' => $record->recipient_cc,
                 'subject' => $record->document_label.' '.$record->number.' — '.Setting::get('company_name'),
                 'message' => DocumentMailer::defaultMessage($record),
                 'attach_dgi' => (bool) $record->dgi_file,

@@ -10,6 +10,8 @@ use App\Filament\Resources\Companies\RelationManagers\InvoicesRelationManager;
 use App\Filament\Resources\Companies\RelationManagers\PaymentsRelationManager;
 use App\Filament\Resources\Companies\RelationManagers\ProformasRelationManager;
 use App\Filament\Resources\Companies\RelationManagers\EmailLogsRelationManager;
+use App\Filament\Resources\Companies\RelationManagers\DepartmentsRelationManager;
+use App\Filament\Resources\Companies\RelationManagers\StatementsRelationManager;
 use App\Filament\Support\Money;
 use App\Models\Company;
 use App\Models\Setting;
@@ -182,7 +184,7 @@ class CompanyResource extends Resource
 
     public static function getRelations(): array
     {
-        return [InvoicesRelationManager::class, ProformasRelationManager::class, PaymentsRelationManager::class, EmailLogsRelationManager::class];
+        return [DepartmentsRelationManager::class, InvoicesRelationManager::class, ProformasRelationManager::class, StatementsRelationManager::class, PaymentsRelationManager::class, EmailLogsRelationManager::class];
     }
 
     public static function getRecordRouteBindingEloquentQuery(): Builder

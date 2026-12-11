@@ -57,6 +57,16 @@ class Company extends Model
         return $this->hasManyThrough(Payment::class, Invoice::class);
     }
 
+    public function departments(): HasMany
+    {
+        return $this->hasMany(CompanyDepartment::class)->orderBy('name');
+    }
+
+    public function statements(): HasMany
+    {
+        return $this->hasMany(Statement::class)->latest('number');
+    }
+
     public function emailLogs(): HasMany
     {
         return $this->hasMany(EmailLog::class)->latest();

@@ -61,12 +61,13 @@ class EmailLogResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['invoice', 'company', 'user']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['invoice', 'statement', 'company', 'user']))
             ->columns([
                 TextColumn::make('created_at')->label('Date')->dateTime('d/m/Y H:i')->sortable(),
                 TextColumn::make('invoice.number')->label('Document')->weight('bold')->searchable()
-                    ->description(fn (EmailLog $r) => $r->document_type === 'proforma' ? 'Proforma' : 'Facture')
-                    ->url(fn (EmailLog $r) => $r->invoice ? InvoiceResource::invoiceUrl($r->invoice) : null),
+                    ->state(fn (EmailLog $r) => $r->invoice?->number ?? $r->statement?->label)
+                    ->description(fn (EmailLog $r) => ['proforma' => 'Proforma', 'statement' => 'Relevé impayés'][$r->document_type] ?? 'Facture')
+                    ->url(fn (EmailLog $r) => $r->invoice ? InvoiceResource::invoiceUrl($r->invoice) : ($r->statement_id ? route('documents.statement', $r->statement_id) : null)),
                 TextColumn::make('company.name')->label('Entreprise')->searchable()->wrap()->visibleFrom('md'),
                 TextColumn::make('to')->label('Destinataire')->searchable()->wrap()
                     ->description(fn (EmailLog $r) => $r->cc ? 'CC : '.$r->cc : null),
@@ -77,7 +78,7 @@ class EmailLogResource extends Resource
             ])
             ->filters([
                 SelectFilter::make('status')->label('Statut')->options(['sent' => 'Envoyé', 'failed' => 'Échec']),
-                SelectFilter::make('document_type')->label('Type')->options(['invoice' => 'Factures', 'proforma' => 'Proformas']),
+                SelectFilter::make('document_type')->label('Type')->options(['invoice' => 'Factures', 'proforma' => 'Proformas', 'statement' => 'Relevés impayés']),
             ])
             ->recordActions([ViewAction::make()->modalHeading('Détail de l\'envoi')])
             ->defaultSort('created_at', 'desc');

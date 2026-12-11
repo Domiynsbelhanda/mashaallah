@@ -9,6 +9,7 @@ use App\Filament\Resources\Invoices\Pages\ViewInvoice;
 use App\Filament\Resources\Invoices\RelationManagers\EmailLogsRelationManager;
 use App\Filament\Resources\Invoices\RelationManagers\PaymentsRelationManager;
 use App\Models\Company;
+use App\Models\CompanyDepartment;
 use App\Models\Invoice;
 use App\Models\Product;
 use App\Models\Setting;
@@ -22,6 +23,7 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
@@ -76,7 +78,7 @@ class InvoiceResource extends Resource
 
     public static function getGloballySearchableAttributes(): array
     {
-        return ['number', 'object', 'dgi_number', 'company.name'];
+        return ['number', 'order_number', 'object', 'dgi_number', 'company.name'];
     }
 
     public static function getNavigationBadge(): ?string
@@ -133,10 +135,29 @@ class InvoiceResource extends Resource
                         ])
                         ->live()
                         ->afterStateUpdated(function ($state, Set $set) use ($proforma) {
+                            $set('department_id', null);
                             if (! $proforma && $state && ($days = Company::find($state)?->payment_terms_days) !== null) {
                                 $set('due_date', now()->addDays($days)->toDateString());
                             }
                         })
+                        ->columnSpan(['default' => 1, 'md' => 2]),
+                    Select::make('department_id')->label('Adressée au département')
+                        ->options(fn (Get $get) => $get('company_id')
+                            ? CompanyDepartment::where('company_id', $get('company_id'))->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all()
+                            : [])
+                        ->placeholder('Toute l\'entreprise (informations par défaut)')
+                        ->default(fn () => request()->integer('department_id') ?: null)
+                        ->searchable()
+                        ->visible(fn (Get $get) => filled($get('company_id')))
+                        ->live()
+                        ->afterStateUpdated(function ($state, Set $set) use ($proforma) {
+                            if (! $proforma && $state && ($days = CompanyDepartment::find($state)?->payment_terms_days) !== null) {
+                                $set('due_date', now()->addDays($days)->toDateString());
+                            }
+                        })
+                        ->createOptionForm(fn () => static::departmentFields())
+                        ->createOptionUsing(fn (array $data, Get $get) => CompanyDepartment::create($data + ['company_id' => $get('company_id')])->getKey())
+                        ->helperText('Contact, e-mail et adresse du département ; à défaut, ceux de l\'entreprise.')
                         ->columnSpan(['default' => 1, 'md' => 2]),
                     TextInput::make('number')->label('Numéro')->disabled()->dehydrated(false)
                         ->placeholder('Attribué automatiquement'),
@@ -147,6 +168,9 @@ class InvoiceResource extends Resource
                         ->default(fn () => now()->addDays((int) Setting::get($proforma ? 'proforma_valid_days' : 'invoice_due_days', 15)))
                         ->afterOrEqual('issue_date'),
                     TextInput::make('object')->label('Objet')->placeholder('Ex. : Fourniture de matériel électrique')->columnSpan(['default' => 1, 'md' => 2]),
+                    TextInput::make('order_number')->label('N° de commande (PO)')->placeholder('Ex. : PO014037')->maxLength(100),
+                    Toggle::make('is_advance')->label('Facture d\'avance')->helperText('Acompte demandé avant livraison.')
+                        ->visible(! $proforma)->inline(false),
                 ]),
 
             Section::make('Articles')
@@ -238,6 +262,26 @@ class InvoiceResource extends Resource
         ]);
     }
 
+    /** Champs d'un département (réutilisés dans la fiche entreprise). */
+    public static function departmentFields(): array
+    {
+        return [
+            TextInput::make('name')->label('Nom du département / service')->required()->maxLength(255)
+                ->placeholder('Ex. : Achats, Comptabilité, Site de Kolwezi'),
+            Grid::make(['default' => 1, 'md' => 2])->schema([
+                TextInput::make('contact_name')->label('Personne de contact'),
+                TextInput::make('contact_position')->label('Fonction'),
+                TextInput::make('email')->label('E-mail (factures)')->email(),
+                TextInput::make('cc_emails')->label('Copie (CC)')->helperText('Plusieurs adresses séparées par des virgules.'),
+                TextInput::make('phone')->label('Téléphone')->tel(),
+                TextInput::make('payment_terms_days')->label('Délai de paiement (jours)')->numeric()->minValue(0),
+            ]),
+            TextInput::make('address')->label('Adresse de livraison / facturation'),
+            Textarea::make('notes')->label('Notes internes')->rows(2),
+            Toggle::make('is_active')->label('Actif')->default(true),
+        ];
+    }
+
     public static function previewTotals(Get $get): string
     {
         $subtotal = collect($get('items') ?? [])->sum(fn ($i) => (float) ($i['quantity'] ?? 0) * (float) ($i['unit_price'] ?? 0));
@@ -274,6 +318,13 @@ class InvoiceResource extends Resource
                         ->color(fn ($state, Invoice $r) => $r->is_overdue ? 'danger' : static::paymentColor($state)),
                     TextEntry::make('issue_date')->label('Date')->date('d/m/Y'),
                     TextEntry::make('due_date')->label($proforma ? 'Valable jusqu\'au' : 'Échéance')->date('d/m/Y')->placeholder('—'),
+                    TextEntry::make('department.name')->label('Département')->placeholder('Toute l\'entreprise')
+                        ->state(fn (Invoice $r) => $r->department?->name)
+                        ->helperText(fn (Invoice $r) => collect([$r->recipient_name, $r->recipient_email])->filter()->implode(' · ') ?: null),
+                    TextEntry::make('order_number')->label('N° de commande')->placeholder('—')->copyable(),
+                    TextEntry::make('is_advance')->label('Type')->visible(! $proforma)->badge()
+                        ->formatStateUsing(fn ($state) => $state ? 'Facture d\'avance' : 'Facture')
+                        ->color(fn ($state) => $state ? 'warning' : 'gray'),
                     TextEntry::make('object')->label('Objet')->placeholder('—')->columnSpan(2),
                     TextEntry::make('total')->label('Total')->weight('bold')->formatStateUsing(fn ($state, Invoice $r) => $r->money($state)),
                     TextEntry::make('amount_paid')->label('Payé')->visible(! $proforma)->formatStateUsing(fn ($state, Invoice $r) => $r->money($state)),
@@ -341,14 +392,16 @@ class InvoiceResource extends Resource
         $proforma = static::isProformaResource();
 
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with('company'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['company', 'department']))
             ->columns([
                 TextColumn::make('number')->label('Numéro')->searchable()->sortable()->weight('bold')
                     ->description(fn (Invoice $r) => $r->issue_date?->format('d/m/Y')),
                 ImageColumn::make('company.logo')->label('')->disk('public')->circular()->imageSize(32)
                     ->defaultImageUrl(asset('images/company-placeholder.svg'))->visibleFrom('md'),
                 TextColumn::make('company.name')->label('Client')->searchable()->sortable()->wrap()
-                    ->description(fn (Invoice $r) => $r->object ? \Illuminate\Support\Str::limit($r->object, 40) : null),
+                    ->description(fn (Invoice $r) => collect([$r->department?->name, $r->object ? \Illuminate\Support\Str::limit($r->object, 40) : null])->filter()->implode(' · ') ?: null),
+                TextColumn::make('order_number')->label('Commande')->searchable()->placeholder('—')->visibleFrom('md')
+                    ->description(fn (Invoice $r) => $r->is_advance ? 'Avance' : null),
                 TextColumn::make('total')->label('Total')->sortable()->alignEnd()->weight('bold')
                     ->formatStateUsing(fn ($state, Invoice $r) => $r->money($state))
                     ->description(fn (Invoice $r) => ! $r->isProforma() && $r->payment_status === 'partial' ? 'Reste '.$r->money($r->balance) : null),
@@ -369,6 +422,7 @@ class InvoiceResource extends Resource
                 SelectFilter::make('status')->label('Statut')->options($proforma ? Invoice::PROFORMA_STATUSES : Invoice::INVOICE_STATUSES),
                 SelectFilter::make('payment_status')->label('Paiement')->options(Invoice::PAYMENT_STATUSES)->hidden($proforma),
                 SelectFilter::make('currency')->label('Devise')->options(Invoice::CURRENCIES),
+                \Filament\Tables\Filters\TernaryFilter::make('is_advance')->label('Facture d\'avance')->hidden($proforma),
                 Filter::make('period')->label('Période')
                     ->schema([
                         DatePicker::make('from')->label('Du'),

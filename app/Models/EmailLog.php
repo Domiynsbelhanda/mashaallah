@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class EmailLog extends Model
 {
-    protected $fillable = ['invoice_id', 'company_id', 'user_id', 'document_type', 'to', 'cc', 'subject', 'message', 'attachments', 'status', 'error', 'sent_at'];
+    protected $fillable = ['invoice_id', 'statement_id', 'company_id', 'user_id', 'document_type', 'to', 'cc', 'subject', 'message', 'attachments', 'status', 'error', 'sent_at'];
 
     protected function casts(): array
     {
@@ -20,6 +20,11 @@ class EmailLog extends Model
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(Invoice::class)->withTrashed();
+    }
+
+    public function statement(): BelongsTo
+    {
+        return $this->belongsTo(Statement::class);
     }
 
     public function company(): BelongsTo

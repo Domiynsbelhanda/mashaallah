@@ -3,6 +3,7 @@
     $m = fn ($v) => number_format((float) $v, 2, ',', ' ').' '.$cur;
     $q = fn ($v) => rtrim(rtrim(number_format((float) $v, 2, ',', ' '), '0'), ',');
     $c = $invoice->company;
+    $d = $invoice->department;
 @endphp
 <!DOCTYPE html>
 <html lang="fr">
@@ -50,11 +51,14 @@
             </div>
         </td>
         <td>
-            <div class="doc-title">{{ $invoice->isProforma() ? 'Facture proforma' : 'Facture' }}</div>
+            <div class="doc-title">{{ $invoice->document_label }}</div>
             <div class="doc-number"><strong>N° {{ $invoice->number }}</strong></div>
             <div class="doc-number muted">Date : {{ $invoice->issue_date->format('d/m/Y') }}</div>
             @if($invoice->due_date)
                 <div class="doc-number muted">{{ $invoice->isProforma() ? 'Valable jusqu\'au' : 'Échéance' }} : {{ $invoice->due_date->format('d/m/Y') }}</div>
+            @endif
+            @if($invoice->order_number)
+                <div class="doc-number muted">N° de commande : <strong style="color:#222">{{ $invoice->order_number }}</strong></div>
             @endif
             @if(! $invoice->isProforma() && $invoice->dgi_number)
                 <div class="doc-number muted">Facture normalisée DGI : {{ $invoice->dgi_number }}</div>
@@ -81,9 +85,10 @@
                     @if($companyLogo)<td style="width:46px;vertical-align:top"><img src="{{ $companyLogo }}" style="width:40px;max-height:40px"></td>@endif
                     <td style="vertical-align:top;line-height:1.5">
                         <strong style="font-size:12px">{{ $c?->name }}</strong>@if($c?->legal_form) <span class="muted">{{ $c->legal_form }}</span>@endif<br>
-                        @if($c?->full_address){{ $c->full_address }}<br>@endif
-                        @if($c?->phone)Tél. {{ $c->phone }}<br>@endif
-                        @if($c?->email){{ $c->email }}@endif
+                        @if($d)<span style="color:#FF9900;font-weight:bold">{{ $d->name }}</span><br>@endif
+                        @if($invoice->recipient_address){{ $invoice->recipient_address }}<br>@endif
+                        @if($invoice->recipient_phone)Tél. {{ $invoice->recipient_phone }}<br>@endif
+                        @if($invoice->recipient_email){{ $invoice->recipient_email }}@endif
                     </td>
                 </tr></table>
             </div>
@@ -94,7 +99,7 @@
                 RCCM : {{ $c?->rccm ?: '—' }}<br>
                 ID NAT : {{ $c?->id_nat ?: '—' }}<br>
                 N° impôt (NIF) : {{ $c?->tax_number ?: '—' }}
-                @if($c?->contact_name)<br>Contact : {{ $c->contact_name }}@if($c->contact_position) ({{ $c->contact_position }})@endif @endif
+                @if($invoice->recipient_name)<br>À l'attention de : {{ $invoice->recipient_name }}@if($invoice->recipient_position) ({{ $invoice->recipient_position }})@endif @endif
             </div>
         </td>
     </tr>
@@ -150,15 +155,16 @@
     </tr>
 </table>
 
-<table style="margin-top:40px">
+@if($stamp && $invoice->status !== 'cancelled')
+<table style="margin-top:22px">
     <tr>
-        <td style="width:60%"></td>
+        <td style="width:62%"></td>
         <td style="text-align:center">
-            <div class="muted">Pour {{ $settings['company_name'] }}</div>
-            <div style="height:60px"></div>
-            <div style="border-top:1px solid #999;padding-top:4px" class="muted">Signature & cachet</div>
+            <div class="muted" style="margin-bottom:4px">Pour {{ $settings['company_name'] }}</div>
+            <img src="{{ $stamp }}" style="width:150px">
         </td>
     </tr>
 </table>
+@endif
 </body>
 </html>

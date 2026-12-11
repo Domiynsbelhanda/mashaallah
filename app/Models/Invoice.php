@@ -45,7 +45,7 @@ class Invoice extends Model
     ];
 
     protected $fillable = [
-        'type', 'number', 'company_id', 'proforma_id', 'user_id', 'issue_date', 'due_date', 'status', 'payment_status',
+        'type', 'is_advance', 'number', 'order_number', 'company_id', 'department_id', 'proforma_id', 'user_id', 'issue_date', 'due_date', 'status', 'payment_status',
         'currency', 'object', 'subtotal', 'discount', 'tax_rate', 'tax_amount', 'total', 'amount_paid',
         'notes', 'terms', 'dgi_number', 'dgi_file', 'dgi_attached_at', 'issued_at', 'cancelled_at',
     ];
@@ -53,6 +53,7 @@ class Invoice extends Model
     protected function casts(): array
     {
         return [
+            'is_advance' => 'boolean',
             'issue_date' => 'date',
             'due_date' => 'date',
             'subtotal' => 'decimal:2',
@@ -87,6 +88,11 @@ class Invoice extends Model
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class)->withTrashed();
+    }
+
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(CompanyDepartment::class, 'department_id');
     }
 
     public function user(): BelongsTo
@@ -178,7 +184,44 @@ class Invoice extends Model
 
     public function getDocumentLabelAttribute(): string
     {
-        return $this->isProforma() ? 'Facture proforma' : 'Facture';
+        return $this->isProforma() ? 'Facture proforma' : ($this->is_advance ? 'Facture d\'avance' : 'Facture');
+    }
+
+    /* ---------- Destinataire : département s'il est renseigné, sinon l'entreprise ---------- */
+
+    public function getRecipientNameAttribute(): ?string
+    {
+        return $this->department?->contact_name ?: $this->company?->contact_name;
+    }
+
+    public function getRecipientPositionAttribute(): ?string
+    {
+        return $this->department?->contact_name ? $this->department->contact_position : $this->company?->contact_position;
+    }
+
+    public function getRecipientEmailAttribute(): ?string
+    {
+        return $this->department?->email ?: $this->company?->recipient_email;
+    }
+
+    public function getRecipientCcAttribute(): ?string
+    {
+        if ($this->department?->cc_emails) {
+            return $this->department->cc_emails;
+        }
+        $contact = $this->company?->contact_email;
+
+        return $contact && $contact !== $this->recipient_email ? $contact : null;
+    }
+
+    public function getRecipientPhoneAttribute(): ?string
+    {
+        return $this->department?->phone ?: $this->company?->phone;
+    }
+
+    public function getRecipientAddressAttribute(): ?string
+    {
+        return $this->department?->address ?: $this->company?->full_address;
     }
 
     public function getStatusLabelAttribute(): string
@@ -293,9 +336,11 @@ class Invoice extends Model
             $invoice = static::create([
                 'type' => self::TYPE_INVOICE,
                 'company_id' => $this->company_id,
+                'department_id' => $this->department_id,
+                'order_number' => $this->order_number,
                 'proforma_id' => $this->id,
                 'issue_date' => now(),
-                'due_date' => now()->addDays((int) ($this->company?->payment_terms_days ?: Setting::get('invoice_due_days', 30))),
+                'due_date' => now()->addDays((int) ($this->department?->payment_terms_days ?? $this->company?->payment_terms_days ?: Setting::get('invoice_due_days', 30))),
                 'status' => 'draft',
                 'currency' => $this->currency,
                 'object' => $this->object,
